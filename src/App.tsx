@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Navbar } from './components/Navbar'
 import { HeroCarousel } from './components/HeroCarousel'
 import { ServicesShowcase } from './components/ServicesShowcase'
@@ -16,6 +16,7 @@ import { ScrollProgress } from './components/ScrollProgress'
 import { ScrollControl } from './components/ScrollControl'
 import { AdminSession, getAdminSession, getAuthHeaders, logoutAdmin } from './lib/auth'
 import { shrinkDataUrlIfOversized } from './lib/cloudinary'
+import { loadGa4Script, trackEvent } from './lib/analytics'
 import {
   CLIENT_CREATIVES,
   CLIENT_LOGOS,
@@ -128,6 +129,56 @@ export function App() {
   const [cmsOpen, setCmsOpen] = useState(false)
   const [adminSession, setAdminSession] = useState<AdminSession | null>(() => getAdminSession())
   const [loginModalOpen, setLoginModalOpen] = useState(false)
+  const pageviewTrackedRef = useRef(false)
+  const viewedSectionsRef = useRef<Set<string>>(new Set())
+
+  // Load Google Analytics 4 dynamically only if configured in Admin
+  useEffect(() => {
+    if (config.ga4MeasurementId) {
+      loadGa4Script(config.ga4MeasurementId)
+    }
+  }, [config.ga4MeasurementId])
+
+  // Record initial site visit (guarded against React StrictMode double-fire)
+  useEffect(() => {
+    if (pageviewTrackedRef.current) return
+    pageviewTrackedRef.current = true
+    trackEvent('pageview', 'Página Inicial')
+  }, [])
+
+  // Track which major sections visitors actually scroll into (once per session)
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+    const sectionMap: Array<{ id: string; label: string }> = [
+      { id: 'servicos', label: 'Serviços' },
+      { id: 'clientes', label: 'Clientes & Criativos' },
+      { id: 'portfolio', label: 'Portefólio' },
+      { id: 'sobre', label: 'Sobre Nós' },
+      { id: 'fundador', label: 'Fundador' },
+      { id: 'equipe', label: 'Equipe' },
+      { id: 'contactos', label: 'Contactos' },
+    ]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return
+          const targetId = entry.target.id
+          if (viewedSectionsRef.current.has(targetId)) return
+          viewedSectionsRef.current.add(targetId)
+          const match = sectionMap.find((s) => s.id === targetId)
+          if (match) {
+            trackEvent('section_view', match.label)
+          }
+        })
+      },
+      { threshold: 0.25 }
+    )
+    sectionMap.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [])
 
   const handleOpenAdmin = () => {
     if (adminSession) {
@@ -276,6 +327,7 @@ export function App() {
     setQuoteService(service)
     setQuoteNote(note)
     setQuoteModalOpen(true)
+    trackEvent('quote_open', service || note || 'Geral')
   }
 
   const handleSecondaryHeroAction = (selector: string) => {
@@ -313,6 +365,7 @@ export function App() {
 
   const handleQuoteSubmitted = (quote: QuoteSubmission) => {
     setQuotes((prev) => [quote, ...prev])
+    trackEvent('quote_submit', quote.service || 'Geral')
     fetch('/api/quotes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

@@ -3,6 +3,7 @@ import { Play, Camera, Sparkles, X, ArrowUpRight, Layers } from 'lucide-react'
 import { PortfolioCategory, ProjectItem, ServiceCategory } from '../types'
 import { optimizeMediaUrl } from '../lib/cloudinary'
 import { parseVideoUrl } from '../lib/video'
+import { trackEvent } from '../lib/analytics'
 import { Reveal } from './Reveal'
 
 interface PortfolioSectionProps {
@@ -126,7 +127,10 @@ export const PortfolioSection: React.FC<PortfolioSectionProps> = ({
                   className={isHeroCard ? 'md:col-span-2 lg:col-span-2' : ''}
                 >
                   <article
-                    onClick={() => setSelectedProject(proj)}
+                    onClick={() => {
+                      setSelectedProject(proj)
+                      trackEvent('project_view', `${proj.title} (${proj.category})`)
+                    }}
                     className="cinema-card-sheen group relative overflow-hidden rounded-xl bg-[#171717] border border-white/10 cursor-pointer transition-all duration-500 hover:border-[#F36B21]/60 hover:shadow-[0_20px_50px_rgba(0,0,0,0.65)] h-[380px] sm:h-[440px]"
                   >
                     <img

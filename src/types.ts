@@ -116,7 +116,43 @@ export interface SiteConfig {
   whatsappDisplay: string
   email: string
   location: string
+  ga4MeasurementId?: string
   socials: SocialLinkItem[]
+}
+
+export type AnalyticsEventType =
+  | 'pageview'
+  | 'section_view'
+  | 'project_view'
+  | 'creative_view'
+  | 'quote_open'
+  | 'quote_submit'
+  | 'whatsapp_click'
+  | 'email_click'
+  | 'phone_click'
+  | 'social_click'
+
+export interface AnalyticsEvent {
+  id: string
+  type: AnalyticsEventType
+  label?: string
+  path: string
+  referrer?: string
+  source: string
+  utmSource?: string
+  utmMedium?: string
+  utmCampaign?: string
+  device: 'Desktop' | 'Mobile' | 'Tablet'
+  country?: string
+  city?: string
+  visitorId: string
+  sessionId: string
+  createdAt: string
+}
+
+export interface AnalyticsPreferences {
+  enabled: boolean
+  ignoreAdmin: boolean
 }
 
 export interface QuoteSubmission {

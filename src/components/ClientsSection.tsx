@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Sparkles, X, Maximize2 } from 'lucide-react'
 import { ClientCreativeItem, ClientLogoItem, ServiceCategory } from '../types'
+import { trackEvent } from '../lib/analytics'
 import { Reveal } from './Reveal'
 
 interface ClientsSectionProps {
@@ -211,7 +212,10 @@ export const ClientsSection: React.FC<ClientsSectionProps> = ({
             {filteredCreatives.map((item, idx) => (
               <div
                 key={item.id}
-                onClick={() => setLightboxIndex(idx)}
+                onClick={() => {
+                  setLightboxIndex(idx)
+                  trackEvent('creative_view', `${item.clientName} - ${item.title}`)
+                }}
                 className="group flex-none w-[72%] sm:w-[44%] md:w-[30%] lg:w-[23.5%] snap-start cursor-pointer"
               >
                 <div className="cinema-card-sheen relative aspect-[4/5] w-full overflow-hidden rounded-xl border border-black/10 bg-[#0B0B0B] shadow-sm transition-all duration-500 group-hover:shadow-xl group-hover:border-[#F36B21] group-hover:-translate-y-1">

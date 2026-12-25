@@ -13,6 +13,7 @@ import {
   MapPin,
 } from 'lucide-react'
 import { QuoteSubmission, ServiceCategory, SiteConfig } from '../types'
+import { trackEvent } from '../lib/analytics'
 
 interface ContactSectionProps {
   config: SiteConfig
@@ -119,6 +120,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
             <div className="space-y-4">
               <a
                 href={`tel:${config.phone.replace(/\s+/g, '')}`}
+                onClick={() => trackEvent('phone_click', config.phone)}
                 className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#171717] p-4 transition hover:border-[#F36B21]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0B0B0B] text-[#F36B21]">
@@ -138,6 +140,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                 )}`}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackEvent('whatsapp_click', 'Secção Contactos')}
                 className="flex items-center justify-between gap-4 rounded-xl border border-[#F36B21]/40 bg-[#171717] p-4 transition hover:bg-[#F36B21]/10"
               >
                 <div className="flex items-center gap-4">
@@ -158,6 +161,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
 
               <a
                 href={`mailto:${config.email}`}
+                onClick={() => trackEvent('email_click', config.email)}
                 className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#171717] p-4 transition hover:border-[#F36B21]"
               >
                 <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#0B0B0B] text-[#F36B21]">
@@ -196,6 +200,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       href={soc.url}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() => trackEvent('social_click', soc.platform)}
                       className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-[#171717] px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#F36B21] hover:text-[#F36B21]"
                     >
                       {renderSocialIcon(soc.platform)}
@@ -242,6 +247,9 @@ export const ContactSection: React.FC<ContactSectionProps> = ({
                       href={buildWhatsAppUrl(submittedQuote)}
                       target="_blank"
                       rel="noreferrer"
+                      onClick={() =>
+                        trackEvent('whatsapp_click', `Formulário Contactos: ${submittedQuote.service}`)
+                      }
                       className="inline-flex items-center gap-2 rounded-[4px] bg-[#F36B21] px-5 py-2.5 font-display text-sm font-semibold text-white hover:bg-[#dc5b14]"
                     >
                       <MessageCircle className="h-4 w-4" />

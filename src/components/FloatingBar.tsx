@@ -1,6 +1,7 @@
 import React from 'react'
 import { MessageCircle, Sparkles } from 'lucide-react'
 import { SiteConfig } from '../types'
+import { trackEvent } from '../lib/analytics'
 
 interface FloatingBarProps {
   config: SiteConfig
@@ -30,6 +31,7 @@ export const FloatingBar: React.FC<FloatingBarProps> = ({ config, onOpenQuote })
         )}`}
         target="_blank"
         rel="noreferrer"
+        onClick={() => trackEvent('whatsapp_click', 'Barra Flutuante')}
         className="inline-flex items-center gap-1.5 rounded-md bg-[#0B0B0B] px-3 py-2 font-display text-xs font-semibold text-white hover:bg-[#F36B21] transition-colors"
       >
         <MessageCircle className="h-3.5 w-3.5" />

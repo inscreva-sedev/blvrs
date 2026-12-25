@@ -26,7 +26,9 @@ import {
   Cloud,
   ArrowLeft,
   ArrowRight,
+  BarChart3,
 } from 'lucide-react'
+import { AnalyticsPanel } from './AnalyticsPanel'
 import {
   ClientCreativeItem,
   ClientLogoItem,
@@ -44,7 +46,7 @@ import {
   uploadMediaAsset,
 } from '../lib/cloudinary'
 
-type AdminTab = 'overview' | 'projects' | 'sections' | 'clients' | 'team' | 'quotes' | 'settings'
+type AdminTab = 'overview' | 'analytics' | 'projects' | 'sections' | 'clients' | 'team' | 'quotes' | 'settings'
 
 interface AdminDashboardProps {
   isOpen: boolean
@@ -469,6 +471,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode; badge?: number }> = [
     { id: 'overview', label: 'Visão Geral', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'analytics', label: 'Analytics & Acessos', icon: <BarChart3 className="h-4 w-4" /> },
     {
       id: 'projects',
       label: 'Portefólio',
@@ -501,6 +504,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     overview: {
       title: 'Visão Geral da Plataforma',
       subtitle: 'Resumo operacional de conteúdos, leads e integrações activas.',
+    },
+    analytics: {
+      title: 'Analytics, Gráficos & Planilha de Acessos',
+      subtitle: 'Acompanhe visitas, origens, dispositivos, conversões e exporte para Excel/Sheets.',
     },
     projects: {
       title: 'Gestão de Portefólio',
@@ -760,6 +767,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
+                      onClick={() => setTab('analytics')}
+                      className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#0B0B0B] p-4 text-left hover:border-[#F36B21] transition-colors cursor-pointer"
+                    >
+                      <BarChart3 className="h-5 w-5 text-[#F36B21]" />
+                      <div>
+                        <p className="text-xs font-bold">Ver Analytics & Gráficos</p>
+                        <p className="text-[11px] text-[#A6A6A6]">
+                          Acessos, origens e planilha CSV
+                        </p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={openNewProjectForm}
                       className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#0B0B0B] p-4 text-left hover:border-[#F36B21] transition-colors cursor-pointer"
                     >
@@ -803,7 +824,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       type="button"
                       onClick={handleExportJson}
-                      className="flex items-center gap-3 rounded-lg border border-white/10 bg-[#0B0B0B] p-4 text-left hover:border-[#F36B21] transition-colors cursor-pointer"
+                      className="sm:col-span-2 flex items-center gap-3 rounded-lg border border-white/10 bg-[#0B0B0B] p-4 text-left hover:border-[#F36B21] transition-colors cursor-pointer"
                     >
                       <Download className="h-5 w-5 text-[#F36B21]" />
                       <div>
@@ -870,6 +891,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* TAB 1.5: ANALYTICS, GRÁFICOS & PLANILHA */}
+          {tab === 'analytics' && (
+            <AnalyticsPanel
+              config={config}
+              onUpdateConfig={onUpdateConfig}
+              onNotify={notify}
+            />
           )}
 
           {/* TAB 2: PORTEFÓLIO */}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { X, MessageCircle, Send, CheckCircle2 } from 'lucide-react'
 import { QuoteSubmission, ServiceCategory, SiteConfig } from '../types'
+import { trackEvent } from '../lib/analytics'
 
 interface QuoteModalProps {
   isOpen: boolean
@@ -108,6 +109,7 @@ export const QuoteModal: React.FC<QuoteModalProps> = ({
                 href={getWaUrl(doneQuote)}
                 target="_blank"
                 rel="noreferrer"
+                onClick={() => trackEvent('whatsapp_click', `Modal Orçamento: ${doneQuote.service}`)}
                 className="inline-flex items-center justify-center gap-2 rounded-[4px] bg-[#F36B21] py-3 font-display text-sm font-semibold text-white hover:bg-[#dc5b14]"
               >
                 <MessageCircle className="h-4 w-4" />
